@@ -1,14 +1,14 @@
-public abstract class Robo {
-    int codigo; 
-    String nome;
-    int ataque; 
-    int defesa;
-    int energiaAtual;
-    int vitoria; 
-    int derrota;
-    int pontos;
+public abstract class Robo { // classe abstrata 
+    private int codigo; // aqui utiliza o encapsulamento
+    private String nome;
+    private int ataque; 
+    private int defesa;
+    private int energiaAtual;
+    private int vitoria; 
+    private int derrota;
+    private int pontos;
 
-    public Robo(int codigo, String nome, int ataque, int defesa){
+    protected Robo(int codigo, String nome, int ataque, int defesa){
         this.codigo = codigo; 
         this.nome = nome; 
         this.ataque = ataque; 
@@ -19,31 +19,73 @@ public abstract class Robo {
         this.pontos = 0; 
     }
 
-    // Ordem do cálculo:
-    // 1) ataque + modificador do agressor (sem alterar o atributo ataque)
-    // 2) subtrai a defesa do alvo
-    // 3) aplica o dano mínimo original
-    // 4) soma 5 nas rodadas pares
-    // (a redução do robô defensivo é feita depois, em receberDano)
-    protected int danoBase(Robo alvo, int rodada, int bonusAtaque) {
-        int ataqueEfetivo = this.ataque + bonusAtaque;
+    public int getCodigo() { 
+        return codigo;
+    }
+    public String getNome() { 
+        return nome;
+    }
+    public int getAtaque() { 
+        return ataque; 
+    }
+    public int getDefesa() {
+         return defesa; 
+    }
+    public int getEnergiaAtual() { 
+        return energiaAtual; 
+    }
+    public int getVitoria() { 
+        return vitoria; 
+    }
+    public int getDerrota() {
+         return derrota; 
+    }
+    public int getPontos() {
+         return pontos; 
+    }
+
+    protected int modificaAtaque() { // do robo ofensivo 
+        return 0; 
+    }
+
+    protected int RecebeDano(int dano) { // do robo defensivo
+        return dano; 
+    }
+
+    public abstract String tipoRobo();
+
+    public int calcularDano(Robo alvo, int rodada) {
+        int ataqueEfetivo = this.ataque + modificaAtaque();
         int dano = ataqueEfetivo - alvo.defesa;
-        if (dano < 0) {
-            dano = 0;
-        } else if (dano < 5) {
+        if (dano < 5) { // dano menor q 5 ou negativo = 5
             dano = 5;
         }
-        if (rodada % 2 == 0) {
+        if (rodada % 2 == 0) { // rodada par +5 de dano 
             dano += 5;
         }
         return dano;
     }
 
-    public abstract int calcularDano(Robo alvo, int rodada);
+    public void receberDano(int dano) {
+        int danoFinal = RecebeDano(dano);
+        energiaAtual -= danoFinal;
+        if (energiaAtual < 0) {
+            energiaAtual = 0;
+        }
+    }
 
-    public abstract void receberDano(int dano);
+    public void registrarVitoria() {
+        vitoria++;
+        pontos += 3;
+    }
 
-    public abstract String getTipo();
+    public void registrarDerrota() {
+        derrota++;
+    }
+
+    public void registrarEmpate() {
+        pontos++;
+    }
 
     public String verificarSituacao() {
         if (energiaAtual >= 30) {
@@ -56,7 +98,7 @@ public abstract class Robo {
     public void ExibirSituacao(){
         System.out.println("Codigo: "+codigo);
         System.out.println("Nome: "+nome);
-        System.out.println("Tipo: "+getTipo());
+        System.out.println("Tipo: "+tipoRobo());
         System.out.println("Ataque: "+ataque);
         System.out.println("Defesa: "+defesa);
         System.out.println("Energia atual: "+energiaAtual);

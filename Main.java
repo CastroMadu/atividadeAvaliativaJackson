@@ -7,11 +7,11 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         int opcao = 0;
-        robos.add(new RoboOfensivo(1, "Flamengo", 20, 5)); // tem que declarar o "tipo"
-        robos.add(new RoboEquilibrado(2, "Fluminense", 10, 10));
-        robos.add(new RoboDefensivo(3, "Cruzeiro", 12, 8));
-        robos.add(new RoboEquilibrado(4, "Internacional", 19, 2));
-        robos.add(new RoboOfensivo(5, "Palmeiras", 22, 9));
+        // robos.add(new RoboOfensivo(1, "Flamengo", 20, 5)); // tem que declarar o "tipo"
+        // robos.add(new RoboEquilibrado(2, "Fluminense", 10, 10));
+        // robos.add(new RoboDefensivo(3, "Cruzeiro", 12, 8));
+        // robos.add(new RoboEquilibrado(4, "Internacional", 19, 2));
+        // robos.add(new RoboOfensivo(5, "Palmeiras", 22, 9));
 
         do{
             System.out.println("\n===== CAMPEONATO DE ROBOS =====");
@@ -42,7 +42,7 @@ public class Main {
                         else {
                             codigoExiste = false;
                             for (Robo robo : robos) {
-                                if (robo.codigo == codigo) {
+                                if (robo.getCodigo() == codigo) { //usa o encapsulamento sempre que puxa o getCodigo ou get... já que robo.codigo não iria puxar o private
                                     codigoExiste = true;
                                 }   
                             }
@@ -103,7 +103,7 @@ public class Main {
                     boolean encontrado = false; 
 
                     for (Robo robo : robos) {
-                        if (robo.codigo == buscaCodigo) {
+                        if (robo.getCodigo() == buscaCodigo) {
                             System.out.println("\n===========================");
                             robo.ExibirSituacao();
                             System.out.println("\n===========================");
@@ -125,15 +125,15 @@ public class Main {
 
                     case 4: 
                     System.out.println("\n==== COMBATE DE ROBOS ====");
-                    Robo robo1 = solicitarRobo(scanner);
-                    Robo robo2 = solicitarRobo(scanner);
+                    Robo robo1 = solicitarRobo(scanner, null);
+                    Robo robo2 = solicitarRobo(scanner, robo1);
 
                     Robo primeiro;
                     Robo segundo;
-                    if (robo1.pontos == robo2.pontos) {
-                        primeiro = robo1.codigo > robo2.codigo ? robo2 : robo1;
-                        segundo = robo1.codigo > robo2.codigo ? robo1 : robo2;
-                    } else if (robo1.pontos < robo2.pontos) {
+                    if (robo1.getPontos() == robo2.getPontos()) {
+                        primeiro = robo1.getCodigo() > robo2.getCodigo() ? robo2 : robo1;
+                        segundo = robo1.getCodigo() > robo2.getCodigo() ? robo1 : robo2;
+                    } else if (robo1.getPontos() < robo2.getPontos()) {
                         primeiro = robo1;
                         segundo = robo2;
                     } else {
@@ -143,25 +143,23 @@ public class Main {
                     
                     for (int i = 1; i <= 5; i++) {
                         System.out.println("Rodada " + i + "ª: ");
-                        int dano = primeiro.ataque - segundo.defesa;
-                        if (dano < 0) {
-                            dano = 0;
-                        } else if (dano < 5) {
-                            dano = 5;
-                        }
+                        // int dano = primeiro.getAtaque() - segundo.getDefesa();
+                        // if (dano < 0) {
+                        //     dano = 0;
+                        // } else if (dano < 5) {
+                        //     dano = 5;
+                        // }
 
-                        if (i % 2 == 0) {
-                            dano += 5;
-                        }
+                        // if (i % 2 == 0) {
+                        //     dano += 5;
+                        // }
 
-                        segundo.energiaAtual -= dano;
-                        if (segundo.energiaAtual < 0) {
-                            segundo.energiaAtual = 0;
+                        // usa o polimorfismo - cada tipo de robô usa seu comportamento
+                        int dano = primeiro.calcularDano(segundo, i);
+                        segundo.receberDano(dano);
+                        if (segundo.getEnergiaAtual() == 0) {
+                        break;
                         }
-                        if (segundo.energiaAtual == 0) {
-                            break;
-                        }
-
                         primeiro.ExibirSituacao();
                         System.out.println("\n===========================");
                         segundo.ExibirSituacao();
@@ -173,19 +171,17 @@ public class Main {
                         System.out.println("=============================");
                     }
 
-                    if (primeiro.energiaAtual == segundo.energiaAtual) {
-                        primeiro.pontos ++;
-                        segundo.pontos ++;
-                    } else if (primeiro.energiaAtual > segundo.energiaAtual) {
-                        primeiro.pontos += 3;
-                        primeiro.vitoria++;
-                        segundo.derrota++;
+                    if (primeiro.getEnergiaAtual() == segundo.getEnergiaAtual()) {
+                        primeiro.registrarEmpate();
+                        segundo.registrarEmpate();
+                    } else if (primeiro.getEnergiaAtual() > segundo.getEnergiaAtual()) {
+                        primeiro.registrarVitoria();
+                        segundo.registrarDerrota();
                     } else {
-                        segundo.pontos += 3;
-                        segundo.vitoria++;
-                        primeiro.derrota++;
+                        segundo.registrarVitoria();
+                        primeiro.registrarDerrota();
                     }
-
+                    
                     break;
 
                     case 5:
@@ -198,7 +194,7 @@ public class Main {
                         Robo roboEnergia = null; 
 
                         for (Robo robo : robos) {
-                        if (robo.codigo == codigoEnergia) {
+                        if (robo.getCodigo() == codigoEnergia) {
                             codigoEncontrado = true;
                             roboEnergia = robo;
 
@@ -211,13 +207,13 @@ public class Main {
                             System.out.println("A quantidade deve ser múltipla de 10!");
                         } else {
                             int custoPonto = qtdeEnergia / 10;
-                            if(roboEnergia.pontos < custoPonto){
+                            if(roboEnergia.getPontos() < custoPonto){
                                 System.out.println("Deu Erro: Pontos Insuficientes.");
-                            }else if(roboEnergia.energiaAtual + qtdeEnergia > 100){
+                            }else if(roboEnergia.getEnergiaAtual() + qtdeEnergia > 100){
                                 System.out.println("O Robo não poderá ter mais que 100 de energia. ");
                             }else{
                                 roboEnergia.RecuperaEnergia(qtdeEnergia);
-                                System.out.println("A nova quantidade de energia do robo é de: "+roboEnergia.energiaAtual);
+                                System.out.println("A nova quantidade de energia do robo é de: "+roboEnergia.getEnergiaAtual());
                             }                           
                         }
                         break;
@@ -238,7 +234,7 @@ public class Main {
                         Robo roboExcluir = null; 
 
                         for (Robo robo: robos){
-                            if(robo.codigo == codigoExclusao){
+                            if(robo.getCodigo() == codigoExclusao){
                                 encontradoExclusao = true;
                                 roboExcluir = robo; 
                                 break;
@@ -246,7 +242,7 @@ public class Main {
                         }
                          if(!encontradoExclusao){
                                 System.out.println("Robô não encontrado.");
-                            }else if(roboExcluir.vitoria > 0 || roboExcluir.derrota > 0){
+                            }else if(roboExcluir.getVitoria() > 0 || roboExcluir.getDerrota() > 0){
                                  System.out.println("O robo não pode ser excluido pois ja participou de uma batalha. ");
                             }else{
                                 robos.remove(roboExcluir);
@@ -270,7 +266,7 @@ public class Main {
         scanner.close();
     }
 
-    static Robo solicitarRobo(Scanner scanner) {
+    static Robo solicitarRobo(Scanner scanner, Robo repetidoRobo) {
         Robo robo;
         int codigoBatalha = 0;
         do {
@@ -279,6 +275,9 @@ public class Main {
             robo = buscarRobo(codigoBatalha);
             if (robo == null) {
                 System.out.println("Robo não encontrado! Digite novamente.");
+            } else if(robo == repetidoRobo){ // p não repetir o robo
+                System.out.println("Este robo já foi selecionado. Tente novamente");
+                robo = null;
             }
         } while (robo == null);
 
@@ -287,7 +286,7 @@ public class Main {
 
     static Robo buscarRobo(int codigo) {
         for (Robo robo : robos) {
-            if (robo.codigo == codigo) {
+            if (robo.getCodigo() == codigo) {
                 return robo;
             }
         }
