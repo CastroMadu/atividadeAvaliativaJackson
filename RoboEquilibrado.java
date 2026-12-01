@@ -3,6 +3,9 @@ public class RoboEquilibrado extends Robo { // aplica a herança utilizando o ex
     public RoboEquilibrado(int codigo, String nome, int ataque, int defesa) {
         super(codigo, nome, ataque, defesa);
     }
+    public RoboEquilibrado(int codigo, String nome, int ataque, int defesa, int energiaAtual, int vitoria, int empate, int derrota, int pontos) {
+        super(codigo, nome, ataque, defesa, energiaAtual, vitoria, derrota, empate, pontos);
+    }
 
     // @Override
     // public int calcularDano(Robo alvo, int rodada) {

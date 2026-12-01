@@ -3,15 +3,17 @@ import java.util.Scanner;
 
 public class Main {
     static ArrayList<Robo> robos = new ArrayList<>();
+    static RoboDAO roboDAO = new RoboDAO();
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
         int opcao = 0;
-        // robos.add(new RoboOfensivo(1, "Flamengo", 20, 5)); // tem que declarar o "tipo"
-        // robos.add(new RoboEquilibrado(2, "Fluminense", 10, 10));
-        // robos.add(new RoboDefensivo(3, "Cruzeiro", 12, 8));
-        // robos.add(new RoboEquilibrado(4, "Internacional", 19, 2));
-        // robos.add(new RoboOfensivo(5, "Palmeiras", 22, 9));
+        // robôs de demonstração: só são gravados se o código ainda não existir no banco (não duplica nem sobrescreve)
+        // roboDAO.inserirSeNaoExistir(new RoboOfensivo(1, "Flamengo", 20, 5)); // tem que declarar o "tipo"
+        // roboDAO.inserirSeNaoExistir(new RoboEquilibrado(2, "Fluminense", 10, 10));
+        // roboDAO.inserirSeNaoExistir(new RoboDefensivo(3, "Cruzeiro", 12, 8));
+        // roboDAO.inserirSeNaoExistir(new RoboEquilibrado(4, "Internacional", 19, 2));
+        // roboDAO.inserirSeNaoExistir(new RoboOfensivo(5, "Palmeiras", 22, 9));
 
         do{
             System.out.println("\n===== CAMPEONATO DE ROBOS =====");
@@ -26,6 +28,7 @@ public class Main {
 
             opcao = scanner.nextInt();
             scanner.nextLine();
+            try {
             switch (opcao) {
                 case 1:
                     System.out.println("\n===== CADASTRAR ROBO =====");
@@ -40,12 +43,7 @@ public class Main {
                             System.out.println("O código deve ser positivo.");
                         } 
                         else {
-                            codigoExiste = false;
-                            for (Robo robo : robos) {
-                                if (robo.getCodigo() == codigo) { //usa o encapsulamento sempre que puxa o getCodigo ou get... já que robo.codigo não iria puxar o private
-                                    codigoExiste = true;
-                                }   
-                            }
+                            codigoExiste = roboDAO.existe(codigo); // verifica no banco se o código já existe
                             if (codigoExiste) {
                                 System.out.println("O código já existe.");
                             }
@@ -91,7 +89,7 @@ public class Main {
                         } else {
                             novoRobo = new RoboEquilibrado(codigo, nome, ataque, defesa);
                         }
-                        robos.add(novoRobo);
+                        roboDAO.inserir(novoRobo); // se a gravação falhar, cai no catch e a mensagem de sucesso não aparece
                         System.out.println("Robo cadastrado com sucesso!");
                         break;
 
@@ -100,23 +98,20 @@ public class Main {
                     System.out.println("Digite o código do robo que deseja buscar: ");
                     int buscaCodigo = scanner.nextInt();
                     
-                    boolean encontrado = false; 
+                    Robo roboConsulta = roboDAO.buscar(buscaCodigo);
 
-                    for (Robo robo : robos) {
-                        if (robo.getCodigo() == buscaCodigo) {
-                            System.out.println("\n===========================");
-                            robo.ExibirSituacao();
-                            System.out.println("\n===========================");
-                            encontrado = true;
-                            break;
-                        }
-                    } if (!encontrado) {
+                    if (roboConsulta != null) {
+                        System.out.println("\n===========================");
+                        roboConsulta.ExibirSituacao();
+                        System.out.println("\n===========================");
+                    } else {
                         System.out.println("Robô não encontrado.");
                     }
                     break;
 
                     case 3:
                     System.out.println("\n==== EXIBIR ROBOS ====");
+                    robos = roboDAO.listar(); // lista vinda do banco
                     for (Robo robo : robos) {
                         robo.ExibirSituacao();
                     System.out.println("\n===========================");
@@ -181,6 +176,15 @@ public class Main {
                         segundo.registrarVitoria();
                         primeiro.registrarDerrota();
                     }
+
+                    // grava os dois robôs na mesma transação
+                    try {
+                        roboDAO.atualizarCombate(robo1, robo2);
+                        System.out.println("Combate registrado com sucesso!");
+                    } catch (Exception e) {
+                        System.out.println("Erro ao gravar o combate: " + e.getMessage() + ". Nenhuma alteração foi salva.");
+                        robos = roboDAO.listar(); // descarta os objetos alterados e recarrega do banco
+                    }
                     
                     break;
 
@@ -189,39 +193,36 @@ public class Main {
                         System.out.println("Digite o código do robo que deseja recuperar energia: ");
                         int codigoEnergia = scanner.nextInt();
 
-                        boolean codigoEncontrado = false; 
+                        Robo roboEnergia = buscarRobo(codigoEnergia);
 
-                        Robo roboEnergia = null; 
-
-                        for (Robo robo : robos) {
-                        if (robo.getCodigo() == codigoEnergia) {
-                            codigoEncontrado = true;
-                            roboEnergia = robo;
-
+                        if (roboEnergia == null) {
+                            System.out.println("Robô não encontrado.");
+                        } else {
                             System.out.println("Digite quanto de energia deseja recuperar do robo: ");
                             int qtdeEnergia = scanner.nextInt();
 
-                        if (qtdeEnergia <= 0) {
-                            System.out.println("A quantidade deve ser positiva!");
-                        } else if (qtdeEnergia % 10 != 0) {
-                            System.out.println("A quantidade deve ser múltipla de 10!");
-                        } else {
-                            int custoPonto = qtdeEnergia / 10;
-                            if(roboEnergia.getPontos() < custoPonto){
-                                System.out.println("Deu Erro: Pontos Insuficientes.");
-                            }else if(roboEnergia.getEnergiaAtual() + qtdeEnergia > 100){
-                                System.out.println("O Robo não poderá ter mais que 100 de energia. ");
-                            }else{
-                                roboEnergia.RecuperaEnergia(qtdeEnergia);
-                                System.out.println("A nova quantidade de energia do robo é de: "+roboEnergia.getEnergiaAtual());
-                            }                           
+                            if (qtdeEnergia <= 0) {
+                                System.out.println("A quantidade deve ser positiva!");
+                            } else if (qtdeEnergia % 10 != 0) {
+                                System.out.println("A quantidade deve ser múltipla de 10!");
+                            } else {
+                                int custoPonto = qtdeEnergia / 10;
+                                if(roboEnergia.getPontos() < custoPonto){
+                                    System.out.println("Deu Erro: Pontos Insuficientes.");
+                                }else if(roboEnergia.getEnergiaAtual() + qtdeEnergia > 100){
+                                    System.out.println("O Robo não poderá ter mais que 100 de energia. ");
+                                }else{
+                                    roboEnergia.RecuperaEnergia(qtdeEnergia);
+                                    try {
+                                        roboDAO.atualizar(roboEnergia);
+                                        System.out.println("A nova quantidade de energia do robo é de: "+roboEnergia.getEnergiaAtual());
+                                    } catch (Exception e) {
+                                        System.out.println("Erro ao gravar a recuperação: " + e.getMessage() + ". Nenhuma alteração foi salva.");
+                                        robos = roboDAO.listar(); // descarta o objeto alterado e recarrega do banco
+                                    }
+                                }                           
+                            }
                         }
-                        break;
-
-                    }  }
-                    if (!codigoEncontrado) {
-                        System.out.println("Robô não encontrado.");
-                    }
                
                     break;
 
@@ -230,27 +231,19 @@ public class Main {
                         System.out.println("Digite o código do robo que deseja exluir: ");
                         int codigoExclusao = scanner.nextInt();
 
-                        boolean encontradoExclusao = false; 
-                        Robo roboExcluir = null; 
+                        Robo roboExcluir = buscarRobo(codigoExclusao);
 
-                        for (Robo robo: robos){
-                            if(robo.getCodigo() == codigoExclusao){
-                                encontradoExclusao = true;
-                                roboExcluir = robo; 
-                                break;
+                        if(roboExcluir == null){
+                            System.out.println("Robô não encontrado.");
+                        }else if(roboExcluir.getVitoria() > 0 || roboExcluir.getDerrota() > 0){
+                            System.out.println("O robo não pode ser excluido pois ja participou de uma batalha. ");
+                        }else{
+                            if (roboDAO.excluir(codigoExclusao)) {
+                                System.out.println("O Robo foi excluido com sucesso! ");
+                            } else {
+                                System.out.println("Não foi possível excluir o robô.");
                             }
                         }
-                         if(!encontradoExclusao){
-                                System.out.println("Robô não encontrado.");
-                            }else if(roboExcluir.getVitoria() > 0 || roboExcluir.getDerrota() > 0){
-                                 System.out.println("O robo não pode ser excluido pois ja participou de uma batalha. ");
-                            }else{
-                                robos.remove(roboExcluir);
-                                roboExcluir.ExcluirRobo(codigoExclusao);
-                                System.out.println("O Robo foi excluido com sucesso! ");
-
-                            break;
-                            }
 
                     break;
 
@@ -262,11 +255,16 @@ public class Main {
                     System.out.println("Opção inválida.");
                     break;
             }
+            } catch (java.util.InputMismatchException e) {
+                throw e;
+            } catch (Exception e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
         } while (opcao != 0);
         scanner.close();
     }
 
-    static Robo solicitarRobo(Scanner scanner, Robo repetidoRobo) {
+    static Robo solicitarRobo(Scanner scanner, Robo repetidoRobo) throws Exception {
         Robo robo;
         int codigoBatalha = 0;
         do {
@@ -275,7 +273,7 @@ public class Main {
             robo = buscarRobo(codigoBatalha);
             if (robo == null) {
                 System.out.println("Robo não encontrado! Digite novamente.");
-            } else if(robo == repetidoRobo){ // p não repetir o robo
+            } else if(repetidoRobo != null && robo.getCodigo() == repetidoRobo.getCodigo()){ // p não repetir o robo
                 System.out.println("Este robo já foi selecionado. Tente novamente");
                 robo = null;
             }
@@ -284,13 +282,7 @@ public class Main {
         return robo;
     }
 
-    static Robo buscarRobo(int codigo) {
-        for (Robo robo : robos) {
-            if (robo.getCodigo() == codigo) {
-                return robo;
-            }
-        }
-
-        return null;
+    static Robo buscarRobo(int codigo) throws Exception {
+        return roboDAO.buscar(codigo); // busca no banco e já devolve a subclasse correta
     }
 }

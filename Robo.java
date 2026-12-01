@@ -6,6 +6,7 @@ public abstract class Robo { // classe abstrata
     private int energiaAtual;
     private int vitoria; 
     private int derrota;
+    private int empate;
     private int pontos;
 
     protected Robo(int codigo, String nome, int ataque, int defesa){
@@ -16,7 +17,21 @@ public abstract class Robo { // classe abstrata
         this.energiaAtual = 100;
         this.vitoria = 0; 
         this.derrota = 0; 
+        this.empate = 0;
         this.pontos = 0; 
+    }
+
+    // salva de acordo com o banco 
+    protected Robo(int codigo, String nome, int ataque, int defesa, int energiaAtual, int vitoria, int derrota, int empate, int pontos){
+        this.codigo = codigo; 
+        this.nome = nome; 
+        this.ataque = ataque; 
+        this.defesa = defesa;
+        this.energiaAtual = energiaAtual;
+        this.vitoria = vitoria; 
+        this.derrota = derrota; 
+        this.empate = empate;
+        this.pontos = pontos; 
     }
 
     public int getCodigo() { 
@@ -39,6 +54,9 @@ public abstract class Robo { // classe abstrata
     }
     public int getDerrota() {
          return derrota; 
+    }
+    public int getEmpate() {
+         return empate; 
     }
     public int getPontos() {
          return pontos; 
@@ -84,6 +102,7 @@ public abstract class Robo { // classe abstrata
     }
 
     public void registrarEmpate() {
+        empate++; 
         pontos++;
     }
 
