@@ -6,12 +6,12 @@ public abstract class Conexao {
     public static Connection getConnection() throws Exception {
         try {
             if (conn == null || conn.isClosed()) {
-                conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/testdb", "root", "");
+                conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/campeonato", "root", "");
             }
             return conn;
         } catch (Exception e) {
-            throw new Exception("Conexão falhou");
-        }
+    throw new Exception("Conexão falhou: " + e.getMessage());
+}
     }
 
     public static void closeConnect() {
@@ -20,7 +20,7 @@ public abstract class Conexao {
                 conn.close();
             }
         } catch (Exception e) {
-            System.out.println("[LOG] Encerrar conexão apresentou erros.");
+            System.out.println("Encerrar conexão apresentou erros.");
         }
     }
 }

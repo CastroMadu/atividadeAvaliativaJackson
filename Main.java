@@ -123,59 +123,7 @@ public class Main {
                     Robo robo1 = solicitarRobo(scanner, null);
                     Robo robo2 = solicitarRobo(scanner, robo1);
 
-                    Robo primeiro;
-                    Robo segundo;
-                    if (robo1.getPontos() == robo2.getPontos()) {
-                        primeiro = robo1.getCodigo() > robo2.getCodigo() ? robo2 : robo1;
-                        segundo = robo1.getCodigo() > robo2.getCodigo() ? robo1 : robo2;
-                    } else if (robo1.getPontos() < robo2.getPontos()) {
-                        primeiro = robo1;
-                        segundo = robo2;
-                    } else {
-                        primeiro = robo2;
-                        segundo = robo1;
-                    }
-                    
-                    for (int i = 1; i <= 5; i++) {
-                        System.out.println("Rodada " + i + "ª: ");
-                        // int dano = primeiro.getAtaque() - segundo.getDefesa();
-                        // if (dano < 0) {
-                        //     dano = 0;
-                        // } else if (dano < 5) {
-                        //     dano = 5;
-                        // }
-
-                        // if (i % 2 == 0) {
-                        //     dano += 5;
-                        // }
-
-                        // usa o polimorfismo - cada tipo de robô usa seu comportamento
-                        int dano = primeiro.calcularDano(segundo, i);
-                        segundo.receberDano(dano);
-                        if (segundo.getEnergiaAtual() == 0) {
-                        break;
-                        }
-                        primeiro.ExibirSituacao();
-                        System.out.println("\n===========================");
-                        segundo.ExibirSituacao();
-
-                        Robo swap = primeiro;
-                        primeiro = segundo;
-                        segundo = swap;
-
-                        System.out.println("=============================");
-                    }
-
-                    if (primeiro.getEnergiaAtual() == segundo.getEnergiaAtual()) {
-                        primeiro.registrarEmpate();
-                        segundo.registrarEmpate();
-                    } else if (primeiro.getEnergiaAtual() > segundo.getEnergiaAtual()) {
-                        primeiro.registrarVitoria();
-                        segundo.registrarDerrota();
-                    } else {
-                        segundo.registrarVitoria();
-                        primeiro.registrarDerrota();
-                    }
+                    lutar(robo1, robo2);
 
                     // grava os dois robôs na mesma transação
                     try {
@@ -280,6 +228,63 @@ public class Main {
         } while (robo == null);
 
         return robo;
+    }
+
+    // combate entre dois robôs (regras do combate: até 5 rodadas, encerrando antes se um robô chegar a 0 de energia)
+    static void lutar(Robo robo1, Robo robo2) {
+        Robo primeiro;
+        Robo segundo;
+        if (robo1.getPontos() == robo2.getPontos()) {
+            primeiro = robo1.getCodigo() > robo2.getCodigo() ? robo2 : robo1;
+            segundo = robo1.getCodigo() > robo2.getCodigo() ? robo1 : robo2;
+        } else if (robo1.getPontos() < robo2.getPontos()) {
+            primeiro = robo1;
+            segundo = robo2;
+        } else {
+            primeiro = robo2;
+            segundo = robo1;
+        }
+        
+        for (int i = 1; i <= 5; i++) {
+            System.out.println("Rodada " + i + "ª: ");
+            // int dano = primeiro.getAtaque() - segundo.getDefesa();
+            // if (dano < 0) {
+            //     dano = 0;
+            // } else if (dano < 5) {
+            //     dano = 5;
+            // }
+
+            // if (i % 2 == 0) {
+            //     dano += 5;
+            // }
+
+            // usa o polimorfismo - cada tipo de robô usa seu comportamento
+            int dano = primeiro.calcularDano(segundo, i);
+            segundo.receberDano(dano);
+            if (segundo.getEnergiaAtual() == 0) {
+            break;
+            }
+            primeiro.ExibirSituacao();
+            System.out.println("\n===========================");
+            segundo.ExibirSituacao();
+
+            Robo swap = primeiro;
+            primeiro = segundo;
+            segundo = swap;
+
+            System.out.println("=============================");
+        }
+
+        if (primeiro.getEnergiaAtual() == segundo.getEnergiaAtual()) {
+            primeiro.registrarEmpate();
+            segundo.registrarEmpate();
+        } else if (primeiro.getEnergiaAtual() > segundo.getEnergiaAtual()) {
+            primeiro.registrarVitoria();
+            segundo.registrarDerrota();
+        } else {
+            segundo.registrarVitoria();
+            primeiro.registrarDerrota();
+        }
     }
 
     static Robo buscarRobo(int codigo) throws Exception {
